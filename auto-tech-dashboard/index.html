@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auto Technician Workforce Analytics Dashboard</title>
+<meta name="description" content="Explore auto technician hiring trends, cost per hire, channel reach, and CPA analysis across US states and metro areas with interactive workforce analytics.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 48 48%27%3E%3Crect width=%2748%27 height=%2748%27 rx=%2713%27 fill=%27%2300a8cc%27/%3E%3Cpath d=%27M29.4 12.6a2 2 0 0 0 0 2.8l3.2 3.2a2 2 0 0 0 2.8 0l7.5-7.5a12 12 0 0 1-15.9 15.9L13.2 40.8a4.2 4.2 0 0 1-6-6L21 21a12 12 0 0 1 15.9-15.9l-7.5 7.5z%27 stroke=%27white%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#071828;color:#c8dcea;min-height:100vh;font-size:14px}
+.hdr{background:linear-gradient(135deg,#0b1d30 0%,#0d2a42 60%,#0a1e2e 100%);padding:16px 24px;border-bottom:1px solid #1a4060;display:flex;align-items:center;gap:16px;box-shadow:0 2px 14px rgba(0,0,0,.45)}
+.hdr-icon{background:linear-gradient(145deg,#005f80,#00a8cc);width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hdr h1{font-size:18px;font-weight:700;color:#caf0f8;letter-spacing:-.4px}
+.hdr p{font-size:11px;color:#5c8aab;margin-top:3px}
+.tabs{background:#0d2137;display:flex;border-bottom:3px solid #1a4060;overflow-x:auto}
+.tb{flex:1;background:none;border:none;border-bottom:3px solid transparent;color:#5a7a9f;padding:17px 10px;cursor:pointer;font-size:14px;font-weight:700;white-space:nowrap;transition:.2s;letter-spacing:.3px;margin-bottom:-3px;text-align:center}
+.tb:hover{color:#caf0f8;background:rgba(0,180,216,.07)}
+.tb.act{color:#00b4d8;border-bottom-color:#00b4d8;background:rgba(0,180,216,.10)}
+.content{padding:16px 18px;max-width:1300px}
+.sg{display:grid;gap:10px;margin-bottom:12px}
+.sg2{grid-template-columns:1fr 1fr}.sg3{grid-template-columns:repeat(3,1fr)}
+.sg4{grid-template-columns:repeat(4,1fr)}.sg6{grid-template-columns:repeat(6,1fr)}
+.sc{background:#0d2137;border:1px solid #1a4060;border-radius:10px;padding:12px}
+.sl{font-size:10px;color:#5c8aab;text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.sv{font-size:21px;font-weight:700;color:#caf0f8}.ss{font-size:11px;color:#5c8aab;margin-top:2px}
+.sbadge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;margin-top:4px}
+.sup{background:#0d3024;color:#06d6a0}.sdn{background:#2d1018;color:#ef476f}.sne{background:#1a3050;color:#8ecae6}
+.cc{background:#0d2137;border:1px solid #1a4060;border-radius:10px;padding:14px;margin-bottom:12px}
+.cc h3{font-size:12px;font-weight:600;color:#8ecae6;margin-bottom:12px}
+.cw{position:relative}
+.sr{display:flex;gap:16px;align-items:flex-end;margin-bottom:18px;flex-wrap:wrap}
+.sel-wrap{display:flex;flex-direction:column;gap:5px}
+.sel-wrap label{font-size:10px;color:#5c8aab;font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+select{background:#0d2137 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235c8aab' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center;background-size:14px;color:#caf0f8;border:1.5px solid #1e4a6a;border-radius:9px;padding:9px 38px 9px 14px;font-size:13px;font-weight:500;cursor:pointer;outline:none;-webkit-appearance:none;appearance:none;font-family:inherit;min-width:195px;transition:border-color .2s}
+select:hover{border-color:#2d6a90;background-color:#112233}
+select:focus{border-color:#00b4d8;box-shadow:0 0 0 3px rgba(0,180,216,.12);background-color:#112233}
+.ctbl{width:100%;border-collapse:collapse;font-size:12px}
+.ctbl th{background:#163356;color:#7a9abf;padding:7px 10px;text-align:left;font-weight:500;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.ctbl td{padding:7px 10px;border-bottom:1px solid #1a4060;color:#c8dcea}
+.ctbl tr:hover td{background:#0f2a45}
+.hl{color:#00b4d8;font-weight:600}.hla{color:#ffa040;font-weight:600}.hlg{color:#06d6a0;font-weight:600}.hlr{color:#ef476f;font-weight:600}
+.cmpg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.cmc{background:#0d2137;border:1px solid #1a4060;border-radius:10px;padding:12px}
+.cmc1{border-top:3px solid #00b4d8}.cmc2{border-top:3px solid #ffd166}
+.chcard{background:#0d2137;border:1px solid #1a4060;border-radius:9px;padding:10px;display:flex;align-items:center;gap:10px}
+.chicon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.chinfo .cn{font-size:10px;color:#5c8aab;text-transform:uppercase;letter-spacing:.5px}
+.chinfo .cv{font-size:16px;font-weight:700;color:#caf0f8}.chinfo .cp{font-size:10px;color:#5c8aab}
+.sec-lbl{font-size:10px;color:#5c8aab;font-weight:600;text-transform:uppercase;letter-spacing:.7px;margin:6px 0 8px;display:flex;align-items:center;gap:8px}
+.sec-lbl::before,.sec-lbl::after{content:'';flex:1;height:1px;background:#1a4060}
+.leg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:#7a9abf}
+.leg span{display:flex;align-items:center;gap:5px}
+.lsq{width:10px;height:10px;border-radius:2px;display:inline-block}
+.strat-card{background:#0d2137;border:1px solid #1a4060;border-radius:10px;padding:14px;margin-bottom:12px}
+.strat-card.bc1{border-left:4px solid #00b4d8}.strat-card.bc2{border-left:4px solid #ffd166}
+.strat-card h5{font-size:12px;font-weight:700;color:#caf0f8;margin-bottom:10px}
+.sr-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #0f2a45;font-size:12px}
+.sr-row:last-child{border-bottom:none}
+.sr-lbl{color:#5c8aab}.sr-val{font-weight:600;color:#caf0f8;text-align:right}
+.cpa-impact{background:#0a2010;border:1px solid #1a4060;border-radius:10px;padding:14px;margin-top:12px}
+.cpa-impact h5{font-size:11px;font-weight:600;color:#06d6a0;margin-bottom:10px}
+.cpa-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cpa-item-lbl{font-size:10px;color:#5c8aab;margin-bottom:4px}
+.cpa-item-val{font-size:18px;font-weight:700}
+.gap-card{background:#0d2137;border:1px solid #1a4060;border-radius:10px;padding:12px}
+.gap-card.g1{border-top:3px solid #00b4d8}.gap-card.g2{border-top:3px solid #ffd166}
+.gap-card h5{font-size:12px;font-weight:700;color:#caf0f8;margin-bottom:10px}
+.gap-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #0f2a45}
+.gap-row:last-child{border-bottom:none}
+.gap-lbl{font-size:11px;color:#5c8aab}.gap-val{font-size:11px;font-weight:600;color:#caf0f8;text-align:right;max-width:58%}
+.note{font-size:10px;color:#3d6080;margin-top:8px;font-style:italic}
+@media(max-width:680px){.sg4,.sg6{grid-template-columns:repeat(2,1fr)}.sg3{grid-template-columns:repeat(2,1fr)}.cmpg,.cpa-grid{grid-template-columns:1fr}}
+/* Mobile fit: stack the two channel columns, keep wide tables scrolling inside their card, keep the tab bar from widening the page */
+@media(max-width:680px){
+html,body{overflow-x:clip}
+.tabs{max-width:100%}
+.tb{flex:1 0 auto}
+[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+.cc{overflow-x:auto}
+.ctbl{min-width:max-content}
+}
+
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div style="flex:1">
+    <h1>Auto Technician Workforce Analytics Dashboard</h1>
+    <p>Cost Per Hire &nbsp;·&nbsp; Workforce &nbsp;·&nbsp; Channel Reach &nbsp;·&nbsp; Time on Platform &nbsp;·&nbsp; CPA Analysis &nbsp;·&nbsp; 2013–2026</p>
+  </div>
+</div>
+<nav class="tabs">
+  <button class="tb act" id="btn-ov" onclick="showTab('ov')">National Overview</button>
+  <button class="tb" id="btn-st" onclick="showTab('st')">State Explorer</button>
+  <button class="tb" id="btn-cy" onclick="showTab('cy')">City View</button>
+  <button class="tb" id="btn-cm" onclick="showTab('cm')">Compare States</button>
+</nav>
+
+<div id="tab-ov" class="content">
+  <div class="sg sg4" id="ov-stats"></div>
+  <div class="cc"><h3>Avg Cost Per Hire — Nationwide (2013–2026)</h3><div class="cw" style="height:190px"><canvas id="ov-c1"></canvas></div></div>
+  <div class="cc"><h3>Active Techs &amp; Open Jobs — National (2013–2026)</h3><div class="cw" style="height:160px"><canvas id="ov-c2"></canvas></div></div>
+  <div class="sec-lbl">National Channel Reach — All 8 Platforms (2026)</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#00b4d8;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-bottom:7px;border-bottom:2px solid #00b4d8">Social Media — ranked by time spent</div>
+      <div id="ov-sm"></div>
+    </div>
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#ffa040;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-bottom:7px;border-bottom:2px solid #ffa040">Job Boards — ranked by time spent</div>
+      <div id="ov-jb"></div>
+    </div>
+  </div>
+  <div class="cc"><h3>Social Media vs. Job Boards — National Tech Reach</h3>
+    <div class="leg"><span><span class="lsq" style="background:#00b4d8"></span>Social media</span><span><span class="lsq" style="background:#ffa040"></span>Job boards</span></div>
+    <div class="cw" style="height:185px"><canvas id="ov-c3"></canvas></div></div>
+  <div class="sec-lbl">Time on Platform &amp; Cost Per Application</div>
+  <div class="sg sg4" id="ov-time-stats" style="margin-bottom:12px"></div>
+  <div class="sg sg4" id="ov-cpa-insights" style="margin-bottom:12px"></div>
+  <div class="cc"><h3>Cost Per Application — Social Media vs Job Boards (2013–2026)</h3>
+    <div class="leg"><span><span class="lsq" style="background:#ef476f"></span>Social media CPA</span><span><span class="lsq" style="background:#06d6a0"></span>Job board CPA</span></div>
+    <div class="cw" style="height:200px"><canvas id="ov-c4"></canvas></div></div>
+  <div class="cc"><h3>Annual CPA Savings vs Job Boards &nbsp;·&nbsp; <span style="color:#06d6a0">Green = Social cheaper</span> &nbsp; <span style="color:#ef476f">Red = Job boards cheaper</span></h3>
+    <div class="cw" style="height:135px"><canvas id="ov-c4b"></canvas></div></div>
+  <div class="cc"><h3>Per-Platform: Minutes/Month &amp; Avg CPA (2026)</h3>
+    <div class="cw" style="height:185px"><canvas id="ov-c5"></canvas></div></div>
+  <p class="note">* CPH: BLS OES, TechForce Foundation. Channel reach: Pew Research, industry surveys. Minutes: Nielsen Digital Consumer Report. CPA: automotive recruiting platform benchmarks.</p>
+</div>
+
+<div id="tab-st" class="content" style="display:none">
+  <div class="sr"><div class="sel-wrap"><label>State</label><select id="st-sel" onchange="onSt(this.value)"></select></div></div>
+  <div class="sg sg6" id="st-stats"></div>
+  <div class="cc"><h3>Cost Per Hire vs. National Average (2013–2026)</h3><div class="cw" style="height:190px"><canvas id="st-c1"></canvas></div></div>
+  <div class="sg sg4" id="st-mins-cards" style="margin-bottom:12px"></div>
+  <div class="cc"><h3>Avg Minutes/Month per Active Tech — by Platform (2026)</h3>
+    <div class="leg"><span><span class="lsq" style="background:#00b4d8"></span>Social media</span><span><span class="lsq" style="background:#ffa040"></span>Job boards</span></div>
+    <div class="cw" style="height:248px"><canvas id="st-c2"></canvas></div>
+    <table class="ctbl" id="st-ch-tbl" style="margin-top:12px"></table>
+  </div>
+  <div id="st-strategy"></div>
+  <div class="sec-lbl">Cost Per Application (CPA) — Channel Analysis</div>
+  <div class="sg sg4" id="st-cpa-cards" style="margin-bottom:12px"></div>
+  <div class="cc"><h3>Per-Channel CPA &amp; Estimated CPH Impact</h3>
+    <table class="ctbl" id="st-cpa-tbl"></table>
+    <div class="cpa-impact"><h5>Estimated CPH Reduction — 40% Social Media Allocation</h5><div class="cpa-grid" id="st-cpa-impact"></div><p class="note">Assumes ~28 qualified applications per hire.</p></div>
+  </div>
+  <div class="cc"><h3>Metro Areas Snapshot (2026)</h3><table class="ctbl" id="st-ctbl"></table></div>
+  <p class="note">* Reach/vacancy = reach ÷ open jobs. Total attention = reach × avg min/month. CPA = cost per qualified application.</p>
+</div>
+
+<div id="tab-cy" class="content" style="display:none">
+  <div class="sr">
+    <div class="sel-wrap"><label>State</label><select id="cy-st" onchange="onCySt(this.value)"></select></div>
+    <div class="sel-wrap"><label>Metro Area</label><select id="cy-city" onchange="onCyCity(this.value)"></select></div>
+  </div>
+  <div class="sg sg4" id="cy-stats"></div>
+  <div class="cc"><h3>Metro Areas — Cost Per Hire Comparison (2026)</h3><div class="cw" id="cy-cw" style="height:240px"><canvas id="cy-c1"></canvas></div></div>
+  <div id="cy-strategy"></div>
+  <div class="sec-lbl">CPA Snapshot</div>
+  <div class="sg sg4" id="cy-cpa-cards" style="margin-bottom:14px"></div>
+  <div class="sec-lbl">Estimated Channel Reach — Selected Metro</div>
+  <p style="font-size:11px;color:#5c8aab;margin:-4px 0 10px">Avg time an active tech spends on each platform per month, and the estimated number of techs reachable in this metro.</p>
+  <div class="sg sg4" id="cy-sm" style="margin-bottom:8px"></div>
+  <div class="sg sg4" id="cy-jb" style="margin-bottom:12px"></div>
+  <p class="note">* Metro channel reach scaled by metro share of state techs. CPA figures are national averages.</p>
+</div>
+
+<div id="tab-cm" class="content" style="display:none">
+  <div class="sr">
+    <div class="sel-wrap"><label>State 1</label><select id="cm-s1" onchange="onCm()"></select></div>
+    <div class="sel-wrap"><label>State 2</label><select id="cm-s2" onchange="onCm()"></select></div>
+  </div>
+  <div class="cmpg" id="cm-cards"></div>
+  <div class="cc"><h3>Cost Per Hire Trend Comparison (2013–2026)</h3><div class="cw" style="height:195px"><canvas id="cm-c1"></canvas></div></div>
+  <div class="cc"><h3>All 8 Channels — Reach Side by Side</h3>
+    <div class="leg" id="cm-leg"></div>
+    <div class="cw" style="height:205px"><canvas id="cm-c2"></canvas></div></div>
+  <div class="cc"><h3>Minutes/Month &amp; CPA by Channel (2026)</h3>
+    <div class="cw" style="height:180px"><canvas id="cm-c3"></canvas></div></div>
+  <div class="cmpg" id="cm-gap"></div>
+  <p class="note">* Total attention = reach × avg min/month. Reach/vacancy = reach ÷ open jobs.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>window.Chart||document.write('<script src="vendor/chart.umd.js"><\/script>')</script>
+<script>
+var YR=[2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026];
+var NC=[2800,3100,3400,3700,3900,4100,4400,4900,6200,6800,6200,5800,5400,4950];
+var NR=[718000,724000,730000,736000,742000,748000,754000,742000,748000,754000,760000,765000,769000,772000];
+var NJ=[48000,54000,60000,66000,72000,78000,84000,100000,122000,130000,108000,92000,84000,80000];
+var PM={
+  fb:[268,280,294,308,320,330,340,368,355,342,338,335,332,330],
+  yt:[175,210,248,290,328,362,398,440,425,418,422,426,430,435],
+  tt:[0,0,0,0,0,0,28,175,318,345,355,362,368,374],
+  rd:[112,120,128,134,138,142,145,155,150,148,146,144,142,140],
+  ind:[72,76,80,84,86,88,90,108,116,105,98,92,87,84],
+  lin:[88,95,102,108,112,115,118,132,140,135,128,122,118,115],
+  zip:[25,28,30,33,35,37,40,48,52,48,45,42,40,38],
+  iatn:[40,44,48,52,55,58,62,68,74,70,66,62,58,55]
+};
+var NAT_SM_MINS=[268,308,358,415,462,508,558,648,638,612,616,624,630,638];
+var NAT_JB_MINS=[152,164,176,190,200,210,218,264,282,254,236,222,212,205];
+var CPA_SM=[48,44,40,35,30,26,23,21,20,19,19,20,20,20];
+var CPA_JB=[22,23,25,27,29,32,35,40,46,50,48,46,45,44];
+var PCPA=[[18,8,32],[24,10,42],[14,6,26],[26,10,46],[42,18,68],[58,28,95],[45,20,75],[32,14,55]];
+var SM_CPA=20,JB_CPA=44,APPS_PH=28,LY=13;
+var LMINS=[PM.fb[LY],PM.yt[LY],PM.tt[LY],PM.rd[LY],PM.ind[LY],PM.lin[LY],PM.zip[LY],PM.iatn[LY]];
+
+var LG={
+  fb:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#1877F2"/><path d="M22 18.5h-3.5V28H14V18.5h-2v-4h2v-2.3c0-3.1 1.9-4.7 4.8-4.7 1.2 0 2.2.1 2.2.1V11h-1.4c-1.3 0-1.6.7-1.6 1.7V14.5H22l-.5 4z" fill="white"/></svg>',
+  yt:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#FF0000"/><path d="M27 18s0-3.5-.45-5.2a2.8 2.8 0 0 0-1.97-1.97C23.1 10.5 18 10.5 18 10.5s-5.1 0-6.58.33a2.8 2.8 0 0 0-1.97 1.97C9 14.5 9 18 9 18s0 3.5.45 5.2a2.8 2.8 0 0 0 1.97 1.97C12.9 25.5 18 25.5 18 25.5s5.1 0 6.58-.33a2.8 2.8 0 0 0 1.97-1.97C27 21.5 27 18 27 18z" fill="white"/><polygon points="15,22 23,18 15,14" fill="#FF0000"/></svg>',
+  tt:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#010101"/><circle cx="15" cy="23.5" r="5" fill="white"/><rect x="18.5" y="10" width="3.5" height="14" rx="1.5" fill="white"/><rect x="18.5" y="10" width="8.5" height="3.5" rx="1.5" fill="white"/><rect x="23.5" y="10" width="3.5" height="9.5" rx="1.5" fill="white"/></svg>',
+  rd:'<svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#FF4500"/><ellipse cx="18" cy="21.5" rx="9" ry="6" fill="white"/><circle cx="14.5" cy="20.5" r="1.5" fill="#FF4500"/><circle cx="21.5" cy="20.5" r="1.5" fill="#FF4500"/><path d="M14.5 24q3.5 2.8 7 0" stroke="#FF4500" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="8" cy="16.5" r="2.5" fill="white"/><circle cx="28" cy="16.5" r="2.5" fill="white"/><ellipse cx="18" cy="12" rx="3.5" ry="3" fill="white"/></svg>',
+  ind:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#003A9B"/><circle cx="18" cy="13" r="3.5" fill="white"/><rect x="14.5" y="18" width="7" height="11" rx="3.5" fill="white"/></svg>',
+  lin:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#0A66C2"/><rect x="8" y="17" width="5" height="12" fill="white"/><circle cx="10.5" cy="12" r="2.8" fill="white"/><path d="M17 17h4.5v2c.8-1.3 2.2-2.5 4.2-2.5 3.2 0 4.8 2.2 4.8 5.8V29H26v-6c0-1.5-.5-2.5-2-2.5s-2.5 1.1-2.5 2.5V29H17V17z" fill="white"/></svg>',
+  zip:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#1a2e6c"/><polygon points="9,10 27,10 27,15 16,22 27,22 27,27 9,27 9,22 20,15 9,15" fill="white"/></svg>',
+  iatn:'<svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="7" fill="#b34700"/><path d="M24 10a5.5 5.5 0 0 0-5.4 6.5L9 26.1a1.8 1.8 0 1 0 2.5 2.5l9.6-9.6A5.5 5.5 0 1 0 24 10zm0 8a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" fill="white"/></svg>'
+};
+
+var SM_DEF=[{n:'Facebook',lb:LG.fb},{n:'YouTube',lb:LG.yt},{n:'TikTok',lb:LG.tt},{n:'Reddit',lb:LG.rd}];
+var JB_DEF=[{n:'Indeed',lb:LG.ind},{n:'LinkedIn',lb:LG.lin},{n:'ZipRecruiter',lb:LG.zip},{n:'iATN',lb:LG.iatn}];
+var SM_BG=['rgba(0,180,216,.85)','rgba(0,180,216,.65)','rgba(0,180,216,.50)','rgba(0,180,216,.35)'];
+var JB_BG=['rgba(255,160,64,.85)','rgba(255,160,64,.65)','rgba(255,160,64,.45)','rgba(255,160,64,.28)'];
+var SM_C='#00b4d8',JB_C='#ffa040';
+var ALL_NAMES=['Facebook','YouTube','TikTok','Reddit','Indeed','LinkedIn','ZipRecruiter','iATN'];
+var ALL_BG=SM_BG.concat(JB_BG);
+var ALL_BDR=[SM_C,SM_C,SM_C,SM_C,JB_C,JB_C,JB_C,JB_C];
+
+var S={
+AL:{n:"Alabama",r:10700,j:1124,m:.82,sm:[.75,.62,.32,.22],c:[{n:"Birmingham",r:3600,j:378,m:1.04},{n:"Huntsville",r:1540,j:162,m:1.02},{n:"Mobile",r:1800,j:189,m:.98},{n:"Montgomery",r:1900,j:200,m:.99}]},
+AK:{n:"Alaska",r:1700,j:178,m:1.15,sm:[.72,.62,.32,.25],c:[{n:"Anchorage",r:1140,j:120,m:1.08},{n:"Fairbanks",r:285,j:30,m:.95}]},
+AZ:{n:"Arizona",r:16600,j:1740,m:1.05,sm:[.73,.70,.40,.26],c:[{n:"Phoenix",r:8300,j:871,m:1.05},{n:"Tucson",r:3600,j:378,m:.97},{n:"Scottsdale",r:1900,j:200,m:1.08},{n:"Mesa",r:1660,j:175,m:1.00}]},
+AR:{n:"Arkansas",r:6600,j:693,m:.80,sm:[.76,.60,.31,.22],c:[{n:"Little Rock",r:2850,j:300,m:1.05},{n:"Fort Smith",r:1200,j:126,m:.95},{n:"Fayetteville",r:1300,j:137,m:1.02}]},
+CA:{n:"California",r:75800,j:7960,m:1.35,sm:[.72,.72,.42,.32],c:[{n:"Los Angeles",r:20200,j:2121,m:1.10},{n:"San Francisco",r:10000,j:1050,m:1.20},{n:"San Diego",r:9000,j:945,m:1.08},{n:"Sacramento",r:6600,j:693,m:1.02},{n:"Fresno",r:2850,j:300,m:.95}]},
+CO:{n:"Colorado",r:13700,j:1440,m:1.10,sm:[.72,.70,.40,.31],c:[{n:"Denver",r:6600,j:693,m:1.08},{n:"Colorado Springs",r:2400,j:252,m:.98},{n:"Aurora",r:1900,j:200,m:1.02},{n:"Fort Collins",r:1200,j:126,m:1.04}]},
+CT:{n:"Connecticut",r:9000,j:945,m:1.20,sm:[.74,.66,.34,.27],c:[{n:"Hartford",r:3300,j:347,m:1.02},{n:"New Haven",r:2400,j:252,m:1.05},{n:"Bridgeport",r:1660,j:175,m:.98}]},
+DC:{n:"Washington D.C.",r:1900,j:200,m:1.35,sm:[.72,.73,.41,.32],c:[{n:"Capitol Hill",r:600,j:63,m:1.05},{n:"Georgetown",r:475,j:50,m:1.08},{n:"Columbia Heights",r:430,j:45,m:1.04}]},
+DE:{n:"Delaware",r:2400,j:252,m:1.05,sm:[.74,.65,.33,.25],c:[{n:"Wilmington",r:1420,j:149,m:1.06},{n:"Dover",r:600,j:63,m:.98}]},
+FL:{n:"Florida",r:43800,j:4600,m:.92,sm:[.76,.67,.37,.24],c:[{n:"Miami",r:10400,j:1092,m:1.04},{n:"Tampa",r:8300,j:872,m:1.01},{n:"Orlando",r:7100,j:746,m:1.02},{n:"Jacksonville",r:4700,j:494,m:.98},{n:"Fort Lauderdale",r:4300,j:452,m:1.03}]},
+GA:{n:"Georgia",r:21300,j:2237,m:.95,sm:[.74,.67,.38,.24],c:[{n:"Atlanta",r:10700,j:1124,m:1.08},{n:"Augusta",r:2850,j:300,m:.97},{n:"Savannah",r:1900,j:200,m:1.00},{n:"Columbus",r:1660,j:175,m:.96}]},
+HI:{n:"Hawaii",r:2850,j:300,m:1.40,sm:[.71,.72,.40,.28],c:[{n:"Honolulu",r:2130,j:224,m:1.05},{n:"Hilo",r:430,j:45,m:.95}]},
+ID:{n:"Idaho",r:4300,j:452,m:.88,sm:[.73,.64,.32,.25],c:[{n:"Boise",r:2130,j:224,m:1.06},{n:"Idaho Falls",r:830,j:87,m:.97},{n:"Nampa",r:600,j:63,m:.98}]},
+IL:{n:"Illinois",r:27300,j:2866,m:1.05,sm:[.74,.65,.35,.26],c:[{n:"Chicago",r:15400,j:1617,m:1.10},{n:"Aurora",r:1900,j:200,m:.98},{n:"Rockford",r:1420,j:149,m:.96},{n:"Springfield",r:1900,j:200,m:.99}]},
+IN:{n:"Indiana",r:15400,j:1617,m:.88,sm:[.74,.63,.32,.24],c:[{n:"Indianapolis",r:6600,j:693,m:1.05},{n:"Fort Wayne",r:2400,j:252,m:.97},{n:"Evansville",r:1660,j:175,m:.96},{n:"South Bend",r:1420,j:149,m:.97}]},
+IA:{n:"Iowa",r:8300,j:872,m:.85,sm:[.75,.62,.31,.23],c:[{n:"Des Moines",r:3300,j:347,m:1.04},{n:"Cedar Rapids",r:1660,j:175,m:1.00},{n:"Davenport",r:1300,j:137,m:.98}]},
+KS:{n:"Kansas",r:7100,j:746,m:.85,sm:[.75,.62,.31,.23],c:[{n:"Wichita",r:2850,j:300,m:1.03},{n:"Kansas City",r:1900,j:200,m:1.04},{n:"Overland Park",r:1200,j:126,m:1.05},{n:"Topeka",r:950,j:100,m:.98}]},
+KY:{n:"Kentucky",r:11400,j:1197,m:.83,sm:[.75,.62,.31,.22],c:[{n:"Louisville",r:4700,j:494,m:1.05},{n:"Lexington",r:2850,j:300,m:1.02},{n:"Bowling Green",r:1200,j:126,m:.97},{n:"Owensboro",r:950,j:100,m:.96}]},
+LA:{n:"Louisiana",r:10700,j:1124,m:.85,sm:[.75,.64,.33,.22],c:[{n:"New Orleans",r:4300,j:452,m:1.04},{n:"Baton Rouge",r:3300,j:347,m:1.02},{n:"Shreveport",r:1660,j:175,m:.98},{n:"Lafayette",r:1200,j:126,m:.99}]},
+ME:{n:"Maine",r:3300,j:347,m:.95,sm:[.77,.61,.29,.22],c:[{n:"Portland",r:1540,j:162,m:1.04},{n:"Bangor",r:830,j:87,m:.99},{n:"Lewiston",r:475,j:50,m:.97}]},
+MD:{n:"Maryland",r:13700,j:1439,m:1.15,sm:[.74,.66,.36,.28],c:[{n:"Baltimore",r:6600,j:693,m:1.04},{n:"Frederick",r:1660,j:175,m:1.02},{n:"Rockville",r:1420,j:149,m:1.05},{n:"Gaithersburg",r:1200,j:126,m:1.03}]},
+MA:{n:"Massachusetts",r:17800,j:1869,m:1.28,sm:[.73,.71,.38,.31],c:[{n:"Boston",r:9000,j:945,m:1.10},{n:"Worcester",r:2850,j:300,m:1.02},{n:"Springfield",r:1900,j:200,m:.98},{n:"Cambridge",r:1660,j:175,m:1.12}]},
+MI:{n:"Michigan",r:22500,j:2363,m:1.02,sm:[.74,.64,.33,.24],c:[{n:"Detroit",r:8300,j:871,m:1.08},{n:"Grand Rapids",r:4300,j:452,m:1.00},{n:"Lansing",r:2400,j:252,m:.99},{n:"Flint",r:1420,j:149,m:.96}]},
+MN:{n:"Minnesota",r:16100,j:1691,m:1.02,sm:[.74,.67,.35,.28],c:[{n:"Minneapolis",r:6600,j:693,m:1.06},{n:"Saint Paul",r:3600,j:378,m:1.04},{n:"Rochester",r:2400,j:252,m:1.00},{n:"Duluth",r:1200,j:126,m:.97}]},
+MS:{n:"Mississippi",r:5900,j:620,m:.78,sm:[.76,.59,.29,.20],c:[{n:"Jackson",r:2400,j:252,m:1.03},{n:"Gulfport",r:1200,j:126,m:.99},{n:"Hattiesburg",r:950,j:100,m:.98},{n:"Biloxi",r:830,j:87,m:1.00}]},
+MO:{n:"Missouri",r:15400,j:1617,m:.88,sm:[.75,.63,.32,.24],c:[{n:"Kansas City",r:5900,j:620,m:1.04},{n:"Saint Louis",r:6600,j:693,m:1.05},{n:"Springfield",r:1900,j:200,m:.98},{n:"Columbia",r:1420,j:149,m:1.00}]},
+MT:{n:"Montana",r:2400,j:252,m:.88,sm:[.75,.60,.30,.22],c:[{n:"Billings",r:950,j:100,m:1.02},{n:"Missoula",r:600,j:63,m:1.00},{n:"Great Falls",r:475,j:50,m:.98}]},
+NE:{n:"Nebraska",r:5200,j:546,m:.87,sm:[.74,.63,.32,.24],c:[{n:"Omaha",r:2850,j:300,m:1.04},{n:"Lincoln",r:1660,j:175,m:1.01},{n:"Bellevue",r:475,j:50,m:1.00}]},
+NV:{n:"Nevada",r:7100,j:746,m:1.08,sm:[.72,.70,.40,.26],c:[{n:"Las Vegas",r:4700,j:494,m:1.05},{n:"Reno",r:1660,j:175,m:1.00},{n:"Henderson",r:710,j:75,m:1.02}]},
+NH:{n:"New Hampshire",r:3300,j:347,m:1.05,sm:[.74,.65,.33,.25],c:[{n:"Manchester",r:1300,j:137,m:1.02},{n:"Nashua",r:830,j:87,m:1.03},{n:"Concord",r:600,j:63,m:1.00}]},
+NJ:{n:"New Jersey",r:19000,j:1995,m:1.25,sm:[.74,.67,.37,.28],c:[{n:"Newark",r:4300,j:452,m:1.04},{n:"Jersey City",r:2850,j:300,m:1.06},{n:"Trenton",r:1900,j:200,m:.99},{n:"Camden",r:1660,j:175,m:.97}]},
+NM:{n:"New Mexico",r:4300,j:452,m:.90,sm:[.74,.64,.33,.24],c:[{n:"Albuquerque",r:2400,j:252,m:1.04},{n:"Las Cruces",r:830,j:87,m:.98},{n:"Santa Fe",r:600,j:63,m:1.02}]},
+NY:{n:"New York",r:43800,j:4600,m:1.30,sm:[.73,.72,.40,.31],c:[{n:"New York City",r:22500,j:2363,m:1.12},{n:"Buffalo",r:4700,j:494,m:1.00},{n:"Rochester",r:3600,j:378,m:1.02},{n:"Albany",r:2850,j:300,m:1.04},{n:"Syracuse",r:2400,j:252,m:1.01}]},
+NC:{n:"North Carolina",r:22500,j:2363,m:.95,sm:[.74,.66,.37,.25],c:[{n:"Charlotte",r:8300,j:871,m:1.05},{n:"Raleigh",r:5900,j:620,m:1.06},{n:"Greensboro",r:2850,j:300,m:.98},{n:"Durham",r:2400,j:252,m:1.04},{n:"Winston-Salem",r:1900,j:200,m:.99}]},
+ND:{n:"North Dakota",r:1900,j:200,m:.88,sm:[.75,.61,.30,.22],c:[{n:"Fargo",r:950,j:100,m:1.03},{n:"Bismarck",r:600,j:63,m:1.00},{n:"Grand Forks",r:285,j:30,m:.98}]},
+OH:{n:"Ohio",r:30800,j:3234,m:.90,sm:[.74,.64,.33,.24],c:[{n:"Columbus",r:9000,j:945,m:1.04},{n:"Cleveland",r:7600,j:798,m:1.02},{n:"Cincinnati",r:5900,j:620,m:1.03},{n:"Toledo",r:2850,j:300,m:.98},{n:"Akron",r:2400,j:252,m:.99}]},
+OK:{n:"Oklahoma",r:9000,j:945,m:.82,sm:[.75,.63,.32,.23],c:[{n:"Oklahoma City",r:4300,j:452,m:1.04},{n:"Tulsa",r:3300,j:347,m:1.03},{n:"Norman",r:830,j:87,m:1.00},{n:"Lawton",r:475,j:50,m:.97}]},
+OR:{n:"Oregon",r:9900,j:1040,m:1.12,sm:[.72,.70,.39,.30],c:[{n:"Portland",r:5200,j:546,m:1.08},{n:"Eugene",r:1660,j:175,m:1.02},{n:"Salem",r:1420,j:149,m:1.00},{n:"Bend",r:830,j:87,m:1.04}]},
+PA:{n:"Pennsylvania",r:34400,j:3612,m:1.02,sm:[.74,.65,.34,.25],c:[{n:"Philadelphia",r:13000,j:1365,m:1.06},{n:"Pittsburgh",r:9500,j:998,m:1.04},{n:"Allentown",r:2850,j:300,m:1.00},{n:"Erie",r:1900,j:200,m:.97},{n:"Reading",r:1660,j:175,m:.98}]},
+RI:{n:"Rhode Island",r:2850,j:300,m:1.10,sm:[.74,.67,.35,.27],c:[{n:"Providence",r:1780,j:187,m:1.04},{n:"Warwick",r:600,j:63,m:1.00},{n:"Cranston",r:360,j:38,m:.99}]},
+SC:{n:"South Carolina",r:10700,j:1124,m:.88,sm:[.74,.65,.35,.23],c:[{n:"Charleston",r:3600,j:378,m:1.04},{n:"Columbia",r:3300,j:347,m:1.02},{n:"Greenville",r:2400,j:252,m:1.00},{n:"Myrtle Beach",r:950,j:100,m:1.01}]},
+SD:{n:"South Dakota",r:2000,j:210,m:.85,sm:[.75,.61,.30,.22],c:[{n:"Sioux Falls",r:1200,j:126,m:1.03},{n:"Rapid City",r:600,j:63,m:.99},{n:"Aberdeen",r:170,j:18,m:.97}]},
+TN:{n:"Tennessee",r:16100,j:1691,m:.87,sm:[.74,.66,.35,.24],c:[{n:"Nashville",r:6600,j:693,m:1.05},{n:"Memphis",r:5200,j:546,m:1.02},{n:"Knoxville",r:2400,j:252,m:.99},{n:"Chattanooga",r:1660,j:175,m:1.00}]},
+TX:{n:"Texas",r:54500,j:5723,m:.95,sm:[.74,.67,.38,.25],c:[{n:"Houston",r:16600,j:1742,m:1.04},{n:"Dallas",r:13000,j:1365,m:1.06},{n:"San Antonio",r:8300,j:871,m:.98},{n:"Austin",r:5900,j:619,m:1.08},{n:"Fort Worth",r:4700,j:494,m:1.02}]},
+UT:{n:"Utah",r:6600,j:693,m:.92,sm:[.72,.66,.36,.26],c:[{n:"Salt Lake City",r:3300,j:347,m:1.06},{n:"Provo",r:1200,j:126,m:1.01},{n:"Ogden",r:950,j:100,m:.99},{n:"West Valley City",r:710,j:75,m:.98}]},
+VT:{n:"Vermont",r:1660,j:174,m:1.00,sm:[.75,.63,.31,.24],c:[{n:"Burlington",r:950,j:100,m:1.04},{n:"Rutland",r:360,j:38,m:.98},{n:"South Burlington",r:240,j:25,m:1.02}]},
+VA:{n:"Virginia",r:19000,j:1995,m:1.05,sm:[.73,.66,.36,.27],c:[{n:"Virginia Beach",r:4300,j:452,m:1.01},{n:"Norfolk",r:2850,j:300,m:1.00},{n:"Richmond",r:4700,j:494,m:1.04},{n:"Arlington",r:1900,j:200,m:1.08},{n:"Chesapeake",r:1660,j:175,m:1.01}]},
+WA:{n:"Washington",r:17800,j:1869,m:1.25,sm:[.72,.72,.40,.31],c:[{n:"Seattle",r:8300,j:871,m:1.10},{n:"Spokane",r:2850,j:300,m:.99},{n:"Tacoma",r:2400,j:252,m:1.02},{n:"Bellevue",r:1900,j:200,m:1.08},{n:"Olympia",r:950,j:100,m:1.01}]},
+WV:{n:"West Virginia",r:4300,j:452,m:.82,sm:[.77,.59,.28,.20],c:[{n:"Charleston",r:1660,j:175,m:1.02},{n:"Huntington",r:1200,j:126,m:.99},{n:"Morgantown",r:830,j:87,m:1.01},{n:"Parkersburg",r:475,j:50,m:.98}]},
+WI:{n:"Wisconsin",r:15400,j:1617,m:.92,sm:[.74,.64,.33,.25],c:[{n:"Milwaukee",r:5900,j:620,m:1.03},{n:"Madison",r:4300,j:452,m:1.04},{n:"Green Bay",r:1900,j:200,m:.99},{n:"Kenosha",r:950,j:100,m:.98}]},
+WY:{n:"Wyoming",r:1200,j:126,m:.88,sm:[.75,.61,.30,.22],c:[{n:"Cheyenne",r:520,j:55,m:1.02},{n:"Casper",r:430,j:45,m:.99},{n:"Laramie",r:170,j:18,m:1.00}]}
+};
+
+var CHS={};
+var curSt='GA',cmS1='GA',cmS2='TX',cySt='GA',cyCity=0;
+
+function dc(id){if(CHS[id]){try{CHS[id].destroy();}catch(e){}delete CHS[id];}}
+function fmt(n){return n>=1e6?(n/1e6).toFixed(2)+'M':n>=1000?(n/1000).toFixed(1)+'K':''+n;}
+function fmtAtt(n){if(n>=1e6)return(n/1e6).toFixed(1)+'M min/mo';if(n>=1000)return Math.round(n/1000)+'K min/mo';return n+' min/mo';}
+function fm(n){return '$'+Math.round(n).toLocaleString();}
+function scph(k,i){return Math.round(NC[i]*S[k].m);}
+function allCph(k){return NC.map(function(_,i){return scph(k,i);});}
+function cityCph(k,ci){return Math.round(NC[LY]*S[k].m*S[k].c[ci].m);}
+function smN(k){return S[k].sm.map(function(p){return Math.round(S[k].r*p);});}
+function jbN(k){
+  var d=S[k],i=.58,l=.32,z=.28,ia=.18;
+  if(['CA','WA','MA','NY','CO','OR','MD','VA','NJ','CT','IL','MN','DC'].indexOf(k)>-1){l+=.07;i-=.02;ia+=.02;}
+  if(['WV','MS','AR','MT','WY','ND','SD','ID','ME','VT','KY','OK'].indexOf(k)>-1){l-=.07;i+=.04;z-=.03;ia-=.02;}
+  if(['TX','FL','AZ','GA','NC','TN','NV','UT','MI','OH','IN'].indexOf(k)>-1){i+=.04;z+=.03;ia+=.03;}
+  if(k==='DC'){l+=.04;}
+  return[Math.round(d.r*Math.min(i,.65)),Math.round(d.r*Math.min(l,.48)),Math.round(d.r*Math.min(z,.32)),Math.round(d.r*Math.min(ia,.24))];
+}
+function allN(k){return smN(k).concat(jbN(k));}
+function rpv(reach,jobs){return jobs>0?(reach/jobs).toFixed(1)+'x':'—';}
+function totalAtt(nums,mins){return nums.reduce(function(a,v,i){return a+v*mins[i];},0);}
+function blendedCPA(sf){return Math.round(sf*SM_CPA+(1-sf)*JB_CPA);}
+function cphImpact(cph,sf){var s=Math.round(APPS_PH*(JB_CPA-blendedCPA(sf)));return{s:s,pct:((s/cph)*100).toFixed(1)};}
+function gapInfo(k){
+  var sm=smN(k).reduce(function(a,v){return a+v;},0);
+  var jb=jbN(k).reduce(function(a,v){return a+v;},0);
+  var r=sm/jb;
+  if(r>1.6)return{score:r.toFixed(2),lbl:'Social-heavy',cls:'sup',tip:'Social reach dominates — prioritise social media recruiting'};
+  if(r>=1.3)return{score:r.toFixed(2),lbl:'Balanced',cls:'sne',tip:'Similar penetration — balanced strategy works'};
+  return{score:r.toFixed(2),lbl:'Job board-heavy',cls:'sdn',tip:'Add social to diversify reach and lower CPA'};
+}
+function bestChan(k){
+  var nums=allN(k),j=S[k].j,bi=0;
+  nums.forEach(function(v,i){if(v/j>nums[bi]/j)bi=i;});
+  return{name:ALL_NAMES[bi],rpv:(nums[bi]/j).toFixed(1)};
+}
+
+var NAT_SM=Object.keys(S).reduce(function(a,k){var v=smN(k);return a.map(function(x,i){return x+v[i];});},[0,0,0,0]);
+var NAT_JB=Object.keys(S).reduce(function(a,k){var v=jbN(k);return a.map(function(x,i){return x+v[i];});},[0,0,0,0]);
+var NAT_TECHS=NR[LY];
+
+var bOpts={responsive:true,maintainAspectRatio:false};
+var gx={grid:{color:'#1a3050'},ticks:{color:'#7a9abf',font:{size:11}}};
+
+function popSel(id,sel){
+  var el=document.getElementById(id);if(!el)return;
+  el.innerHTML=Object.entries(S).sort(function(a,b){return a[1].n.localeCompare(b[1].n);}).map(function(e){
+    return '<option value="'+e[0]+'"'+(e[0]===sel?' selected':'')+'>'+e[1].n+'</option>';
+  }).join('');
+}
+
+function chCardS(def,val,tot,mins,rank,clr){
+  var pct=Math.round((mins/450)*100);
+  return '<div class="chcard" style="margin-bottom:8px;align-items:flex-start">'+
+    '<div style="font-size:11px;font-weight:700;color:#2a4a6a;padding-top:2px;width:16px;text-align:center">#'+rank+'</div>'+
+    '<div class="chicon">'+def.lb+'</div>'+
+    '<div class="chinfo" style="flex:1;min-width:0">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center">'+
+        '<div class="cn">'+def.n+'</div>'+
+        '<div style="font-size:17px;font-weight:700;color:'+clr+'">'+mins+'<span style="font-size:9px;color:#5c8aab;margin-left:2px">min/mo</span></div>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:3px">'+
+        '<div class="cv" style="font-size:14px">'+fmt(val)+'</div>'+
+        '<div class="cp">'+Math.round(val/tot*100)+'% of techs</div>'+
+      '</div>'+
+      '<div style="background:#1a3555;border-radius:20px;height:5px;margin-top:6px;overflow:hidden">'+
+        '<div style="width:'+pct+'%;height:100%;background:'+clr+';border-radius:20px;opacity:.85"></div>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function chCardCity(def,val,tot,mins,clr){
+  return '<div class="chcard" style="flex-direction:column;align-items:stretch;gap:0;padding:13px">'+
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'+
+      '<div class="chicon">'+def.lb+'</div>'+
+      '<div style="font-size:11px;font-weight:600;color:#8ecae6">'+def.n+'</div>'+
+    '</div>'+
+    '<div style="font-size:26px;font-weight:700;color:'+clr+';line-height:1">'+mins+'</div>'+
+    '<div style="font-size:10px;color:#5c8aab;margin-top:3px;margin-bottom:10px">avg min/month per tech</div>'+
+    '<div style="border-top:1px solid #1a4060;padding-top:8px">'+
+      '<div style="font-size:10px;color:#7a9abf;margin-bottom:3px">Metro reach</div>'+
+      '<div style="font-size:13px;font-weight:700;color:#caf0f8">'+fmt(val)+'<span style="font-size:10px;font-weight:400;color:#5c8aab;margin-left:4px">techs ('+Math.round(val/tot*100)+'%)</span></div>'+
+    '</div>'+
+  '</div>';
+}
+
+function stratCard(k,cls,title){
+  var g=gapInfo(k),bc=bestChan(k),d=S[k];
+  var attSM=totalAtt(smN(k),[PM.fb[LY],PM.yt[LY],PM.tt[LY],PM.rd[LY]]);
+  var attJB=totalAtt(jbN(k),[PM.ind[LY],PM.lin[LY],PM.zip[LY],PM.iatn[LY]]);
+  return '<div class="strat-card '+cls+'"><h5>'+(title||d.n+' — Channel Strategy')+'</h5>'+
+    '<div class="sr-row"><span class="sr-lbl">Channel gap score</span><span class="sr-val"><span class="sbadge '+g.cls+'">'+g.lbl+'</span> '+g.score+'</span></div>'+
+    '<div class="sr-row"><span class="sr-lbl">Best reach per open job</span><span class="sr-val">'+bc.name+' — '+bc.rpv+'x coverage</span></div>'+
+    '<div class="sr-row"><span class="sr-lbl">Social media attention</span><span class="sr-val" style="color:'+SM_C+'">'+fmtAtt(attSM)+'</span></div>'+
+    '<div class="sr-row"><span class="sr-lbl">Job board attention</span><span class="sr-val" style="color:'+JB_C+'">'+fmtAtt(attJB)+'</span></div>'+
+    '<div class="sr-row"><span class="sr-lbl">Attention ratio (SM:JB)</span><span class="sr-val">'+(attSM/attJB).toFixed(1)+'x more on social</span></div>'+
+    '<div class="sr-row"><span class="sr-lbl">Recommendation</span><span class="sr-val">'+g.tip+'</span></div>'+
+  '</div>';
+}
+
+function renderOv(){
+  var cph=NC[LY],pc=(((cph-NC[LY-1])/NC[LY-1])*100).toFixed(1);
+  document.getElementById('ov-stats').innerHTML=
+    '<div class="sc"><div class="sl">Avg Cost Per Hire (2026)</div><div class="sv">'+fm(cph)+'</div><span class="sbadge '+(Number(pc)<0?'sdn':'sup')+'">'+(Number(pc)>0?'+':'')+pc+'% YoY</span></div>'+
+    '<div class="sc"><div class="sl">Active Techs Nationwide</div><div class="sv">'+fmt(NR[LY])+'</div><div class="ss">2026 estimate</div></div>'+
+    '<div class="sc"><div class="sl">Open Tech Jobs</div><div class="sv">'+fmt(NJ[LY])+'</div><div class="ss">Current vacancies</div></div>'+
+    '<div class="sc"><div class="sl">Vacancy Rate</div><div class="sv">'+((NJ[LY]/NR[LY])*100).toFixed(1)+'%</div><div class="ss">Open / active</div></div>';
+  dc('ov-c1');
+  CHS['ov-c1']=new Chart(document.getElementById('ov-c1'),{type:'line',data:{labels:YR,datasets:[{label:'CPH',data:NC,borderColor:SM_C,backgroundColor:'rgba(0,180,216,.12)',tension:.4,borderWidth:2.5,pointRadius:3,fill:true}]},options:Object.assign({},bOpts,{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return' $'+c.raw.toLocaleString();}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return'$'+v.toLocaleString();}})})}})}); 
+  dc('ov-c2');
+  CHS['ov-c2']=new Chart(document.getElementById('ov-c2'),{type:'line',data:{labels:YR,datasets:[
+    {label:'Active Techs',data:NR,borderColor:'#06d6a0',backgroundColor:'rgba(6,214,160,.08)',tension:.4,borderWidth:2,fill:true,yAxisID:'y'},
+    {label:'Open Jobs',data:NJ,borderColor:'#ffd166',backgroundColor:'rgba(255,209,102,.08)',tension:.4,borderWidth:2,fill:true,yAxisID:'y2',borderDash:[4,2]}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:11}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return fmt(v);}}),position:'left'}),y2:{grid:{display:false},ticks:{color:'#ffd166',font:{size:11},callback:function(v){return fmt(v);}},position:'right'}}})});
+  var smS=SM_DEF.map(function(d,i){return{d:d,r:NAT_SM[i],m:LMINS[i]};}).sort(function(a,b){return b.m-a.m;});
+  var jbS=JB_DEF.map(function(d,i){return{d:d,r:NAT_JB[i],m:LMINS[4+i]};}).sort(function(a,b){return b.m-a.m;});
+  document.getElementById('ov-sm').innerHTML=smS.map(function(x,i){return chCardS(x.d,x.r,NAT_TECHS,x.m,i+1,SM_C);}).join('');
+  document.getElementById('ov-jb').innerHTML=jbS.map(function(x,i){return chCardS(x.d,x.r,NAT_TECHS,x.m,i+1,JB_C);}).join('');
+  dc('ov-c3');
+  CHS['ov-c3']=new Chart(document.getElementById('ov-c3'),{type:'bar',data:{labels:ALL_NAMES,datasets:[{label:'Tech Reach',data:NAT_SM.concat(NAT_JB),backgroundColor:ALL_BG,borderColor:ALL_BDR,borderWidth:1.5,borderRadius:7}]},options:Object.assign({},bOpts,{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return' '+fmt(c.raw)+' (~'+Math.round(c.raw/NAT_TECHS*100)+'%)';}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return fmt(v);}})})}})}); 
+  var smM=NAT_SM_MINS[LY],jbM=NAT_JB_MINS[LY];
+  document.getElementById('ov-time-stats').innerHTML=
+    '<div class="sc"><div class="sl">Social Avg Min/Month (2026)</div><div class="sv">'+smM+'</div><span class="sbadge sup">+'+Math.round((smM-NAT_SM_MINS[0])/NAT_SM_MINS[0]*100)+'% since 2013</span></div>'+
+    '<div class="sc"><div class="sl">Job Board Avg Min/Month (2026)</div><div class="sv">'+jbM+'</div><span class="sbadge sne">+'+Math.round((jbM-NAT_JB_MINS[0])/NAT_JB_MINS[0]*100)+'% since 2013</span></div>'+
+    '<div class="sc"><div class="sl">Avg Social CPA (2026)</div><div class="sv">$'+SM_CPA+'</div><div class="ss">per qualified application</div></div>'+
+    '<div class="sc"><div class="sl">Avg Job Board CPA (2026)</div><div class="sv">$'+JB_CPA+'</div><div class="ss">per qualified application</div></div>';
+  var crossIdx=CPA_SM.findIndex(function(v,i){return v<CPA_JB[i];});
+  var gap2013=Math.abs(CPA_SM[0]-CPA_JB[0]),gap2026=CPA_JB[LY]-CPA_SM[LY];
+  var savePH=Math.round(APPS_PH*(JB_CPA-blendedCPA(.4)));
+  document.getElementById('ov-cpa-insights').innerHTML=
+    '<div class="sc" style="border-left:3px solid #ef476f"><div class="sl">2013 — Job boards were cheaper</div><div class="sv hlr">$'+gap2013+'/app</div><div class="ss">less per application than social media</div></div>'+
+    '<div class="sc" style="border-left:3px solid #ffd166"><div class="sl">'+YR[crossIdx]+' — The crossover year</div><div class="sv" style="font-size:15px;color:#ffd166">SM becomes cheaper</div><div class="ss">Social CPA fell below job boards for first time</div></div>'+
+    '<div class="sc" style="border-left:3px solid #06d6a0"><div class="sl">2026 — Social now saves</div><div class="sv hlg">$'+gap2026+'/app</div><div class="ss">vs job boards — a complete reversal</div></div>'+
+    '<div class="sc" style="border-left:3px solid #00b4d8"><div class="sl">Est. savings per hire (40% social)</div><div class="sv hl">$'+savePH+'</div><div class="ss">vs 100% job-board spend</div></div>';
+  dc('ov-c4');
+  CHS['ov-c4']=new Chart(document.getElementById('ov-c4'),{type:'line',data:{labels:YR,datasets:[
+    {label:'Social Media CPA',data:CPA_SM,borderColor:'#ef476f',backgroundColor:'rgba(239,71,111,.1)',tension:.4,borderWidth:3,fill:true,pointRadius:4,pointBackgroundColor:'#ef476f'},
+    {label:'Job Board CPA',data:CPA_JB,borderColor:'#06d6a0',backgroundColor:'rgba(6,214,160,.1)',tension:.4,borderWidth:3,fill:true,pointRadius:4,pointBackgroundColor:'#06d6a0'}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:12}}},tooltip:{callbacks:{label:function(c){return' $'+c.raw+'/app';}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return'$'+v;}})})}})});
+  var gapD=YR.map(function(_,i){return CPA_JB[i]-CPA_SM[i];});
+  dc('ov-c4b');
+  CHS['ov-c4b']=new Chart(document.getElementById('ov-c4b'),{type:'bar',data:{labels:YR,datasets:[{label:'CPA Advantage',data:gapD,backgroundColor:gapD.map(function(v){return v>=0?'rgba(6,214,160,.75)':'rgba(239,71,111,.65)';}),borderColor:gapD.map(function(v){return v>=0?'#06d6a0':'#ef476f';}),borderWidth:1.5,borderRadius:5}]},options:Object.assign({},bOpts,{plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.raw>=0?' Social saves $'+c.raw+'/app':' JB saves $'+Math.abs(c.raw)+'/app';}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return(v>0?'+':'')+v;}})})}})});
+  dc('ov-c5');
+  CHS['ov-c5']=new Chart(document.getElementById('ov-c5'),{type:'bar',data:{labels:ALL_NAMES,datasets:[
+    {label:'Min/Month',data:LMINS,backgroundColor:ALL_BG,borderColor:ALL_BDR,borderWidth:1.5,borderRadius:6,yAxisID:'y'},
+    {label:'Avg CPA ($)',data:PCPA.map(function(p){return p[0];}),type:'line',backgroundColor:'rgba(0,0,0,0)',borderColor:ALL_BDR,borderWidth:1.5,pointRadius:5,pointBackgroundColor:ALL_BDR,yAxisID:'y2'}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.datasetIndex===0?' '+c.raw+' min/mo':' $'+c.raw+' avg CPA';}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return v+' min';}}),position:'left'}),y2:{grid:{display:false},ticks:{color:'#8ecae6',font:{size:10},callback:function(v){return'$'+v;}},position:'right'}}})});
+}
+
+function onSt(v){curSt=v;renderSt();}
+function renderSt(){
+  popSel('st-sel',curSt);
+  var d=S[curSt],cph=scph(curSt,LY),g=gapInfo(curSt),bc=bestChan(curSt);
+  document.getElementById('st-stats').innerHTML=
+    '<div class="sc"><div class="sl">Cost Per Hire (2026)</div><div class="sv">'+fm(cph)+'</div><span class="sbadge '+(d.m>=1?'sup':'sdn')+'">'+(d.m>=1?'Above':'Below')+' national</span></div>'+
+    '<div class="sc"><div class="sl">Active Techs</div><div class="sv">'+fmt(d.r)+'</div><div class="ss">Currently employed</div></div>'+
+    '<div class="sc"><div class="sl">New Techs / Year (est.)</div><div class="sv">'+fmt(Math.round(d.r*.072))+'</div><div class="ss">entering workforce annually</div></div>'+
+    '<div class="sc"><div class="sl">Open Tech Jobs</div><div class="sv">'+fmt(d.j)+'</div><div class="ss">Vacancy: '+((d.j/d.r)*100).toFixed(1)+'%</div></div>'+
+    '<div class="sc"><div class="sl">Channel Gap Score</div><div class="sv">'+g.score+'</div><span class="sbadge '+g.cls+'">'+g.lbl+'</span></div>'+
+    '<div class="sc"><div class="sl">Best Reach/Vacancy</div><div class="sv" style="font-size:15px">'+bc.name+'</div><div class="ss">'+bc.rpv+'x per open job</div></div>';
+  dc('st-c1');
+  CHS['st-c1']=new Chart(document.getElementById('st-c1'),{type:'line',data:{labels:YR,datasets:[
+    {label:d.n,data:allCph(curSt),borderColor:SM_C,backgroundColor:'rgba(0,180,216,.12)',tension:.4,borderWidth:2.5,fill:true},
+    {label:'National',data:NC,borderColor:'#ffd166',backgroundColor:'rgba(0,0,0,0)',tension:.4,borderWidth:2,borderDash:[6,3]}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:11}}},tooltip:{callbacks:{label:function(c){return' $'+c.raw.toLocaleString();}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return'$'+v.toLocaleString();}})})}})});
+  var nums=allN(curSt);
+  var attSM=totalAtt(smN(curSt),[PM.fb[LY],PM.yt[LY],PM.tt[LY],PM.rd[LY]]);
+  var attJB=totalAtt(jbN(curSt),[PM.ind[LY],PM.lin[LY],PM.zip[LY],PM.iatn[LY]]);
+  var platforms=ALL_NAMES.map(function(n,i){return{name:n,mins:LMINS[i],reach:nums[i],type:i<4?'SM':'JB',att:nums[i]*LMINS[i]};}).sort(function(a,b){return b.mins-a.mins;});
+  var topSM=platforms.filter(function(p){return p.type==='SM';})[0];
+  var topJB=platforms.filter(function(p){return p.type==='JB';})[0];
+  document.getElementById('st-mins-cards').innerHTML=
+    '<div class="sc" style="border-left:3px solid '+SM_C+'"><div class="sl">Total Social Attention</div><div class="sv hl">'+fmtAtt(attSM)+'</div><div class="ss">all social platforms combined</div></div>'+
+    '<div class="sc" style="border-left:3px solid '+JB_C+'"><div class="sl">Total Job Board Attention</div><div class="sv hla">'+fmtAtt(attJB)+'</div><div class="ss">all job boards combined</div></div>'+
+    '<div class="sc"><div class="sl">Top Social Platform</div><div class="sv" style="font-size:15px">'+topSM.name+'</div><div class="ss">'+topSM.mins+' avg min/mo</div></div>'+
+    '<div class="sc"><div class="sl">Top Job Board</div><div class="sv" style="font-size:15px">'+topJB.name+'</div><div class="ss">'+topJB.mins+' avg min/mo</div></div>';
+  dc('st-c2');
+  CHS['st-c2']=new Chart(document.getElementById('st-c2'),{type:'bar',data:{labels:platforms.map(function(p){return p.name;}),datasets:[{label:'Avg Min/Month per Active Tech',data:platforms.map(function(p){return p.mins;}),backgroundColor:platforms.map(function(p){return p.type==='SM'?'rgba(0,180,216,.82)':'rgba(255,160,64,.82)';}),borderColor:platforms.map(function(p){return p.type==='SM'?SM_C:JB_C;}),borderWidth:1.5,borderRadius:6}]},options:Object.assign({},bOpts,{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var p=platforms[c.dataIndex];return[' '+c.raw+' min/month avg',' Reach: '+fmt(p.reach)+' techs',' Total: '+fmtAtt(p.att)];}}}},scales:{x:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return v+' min';}})}),y:gx}})});
+  var tblBody=platforms.map(function(p){return'<tr>'+
+    '<td><strong>'+p.name+'</strong></td>'+
+    '<td><span class="sbadge '+(p.type==='SM'?'sne':'sdn')+'" style="font-size:9px">'+p.type+'</span></td>'+
+    '<td style="font-size:14px;font-weight:700;color:'+(p.type==='SM'?SM_C:JB_C)+'">'+p.mins+' <span style="font-size:10px;font-weight:400;color:#5c8aab">min</span></td>'+
+    '<td class="'+(p.type==='SM'?'hl':'hla')+'">'+fmt(p.reach)+'</td>'+
+    '<td class="hlg">'+fmtAtt(p.att)+'</td>'+
+    '<td style="font-weight:600">'+rpv(p.reach,d.j)+'</td>'+
+  '</tr>';}).join('');
+  var ttl=attSM+attJB,smP=Math.round(attSM/ttl*100),jbP=100-smP;
+  document.getElementById('st-ch-tbl').innerHTML='<thead><tr><th>Platform</th><th>Type</th><th>Avg Min/Month</th><th>Est. Reach</th><th>Total Monthly Attention</th><th>Reach / Vacancy</th></tr></thead><tbody>'+tblBody+
+    '<tr style="background:#0a1e30;border-top:2px solid #1a4060"><td colspan="2" style="color:'+SM_C+';font-weight:700">Social Total</td><td></td><td></td><td class="hl" style="font-weight:700">'+fmtAtt(attSM)+'</td><td style="font-weight:700;color:'+SM_C+'">'+smP+'% of attention</td></tr>'+
+    '<tr style="background:#0a1e30"><td colspan="2" style="color:'+JB_C+';font-weight:700">Job Board Total</td><td></td><td></td><td class="hla" style="font-weight:700">'+fmtAtt(attJB)+'</td><td style="font-weight:700;color:'+JB_C+'">'+jbP+'% of attention</td></tr>'+
+    '<tr style="background:#071828;border-top:2px solid #06d6a0"><td colspan="2" style="color:#06d6a0;font-weight:700">Social vs Job Board Gap</td><td style="color:#06d6a0;font-weight:700">'+(attSM/attJB).toFixed(1)+'× more</td><td></td><td style="color:#06d6a0;font-weight:700">'+fmtAtt(attSM-attJB)+' more on social</td><td style="color:#06d6a0;font-weight:700">'+smP+':'+jbP+' split</td></tr>'+
+  '</tbody>';
+  document.getElementById('st-strategy').innerHTML=stratCard(curSt,'bc1','');
+  var blCPA=blendedCPA(.4),impact=cphImpact(cph,.4);
+  document.getElementById('st-cpa-cards').innerHTML=
+    '<div class="sc"><div class="sl">Avg Social CPA</div><div class="sv">$'+SM_CPA+'</div><div class="ss">per qualified application</div></div>'+
+    '<div class="sc"><div class="sl">Avg Job Board CPA</div><div class="sv">$'+JB_CPA+'</div><div class="ss">per qualified application</div></div>'+
+    '<div class="sc"><div class="sl">Blended CPA (40% social)</div><div class="sv">$'+blCPA+'</div><span class="sbadge sup">Save $'+(JB_CPA-blCPA)+'/app</span></div>'+
+    '<div class="sc"><div class="sl">Est. CPH Reduction</div><div class="sv hlg">$'+impact.s+'</div><div class="ss">-'+impact.pct+'% of '+fm(cph)+' CPH</div></div>';
+  document.getElementById('st-cpa-tbl').innerHTML='<thead><tr><th>Platform</th><th>Type</th><th>Avg CPA</th><th>Range</th><th>vs Job Board Avg</th></tr></thead><tbody>'+
+    PCPA.map(function(p,i){var diff=Math.round(((p[0]-JB_CPA)/JB_CPA)*100);return'<tr>'+
+      '<td><strong>'+ALL_NAMES[i]+'</strong></td>'+
+      '<td><span class="sbadge '+(i<4?'sne':'sdn')+'" style="font-size:9px">'+(i<4?'Social':'Job Board')+'</span></td>'+
+      '<td class="'+(i<4?'hl':'hla')+'" style="font-size:13px;font-weight:700">$'+p[0]+'</td>'+
+      '<td style="color:#5c8aab">$'+p[1]+'–$'+p[2]+'</td>'+
+      '<td class="'+(diff<0?'hlg':'hlr')+'">'+(diff>0?'+':'')+diff+'%</td>'+
+    '</tr>';}).join('')+'</tbody>';
+  document.getElementById('st-cpa-impact').innerHTML=
+    '<div class="cpa-item"><div class="cpa-item-lbl">Current CPA (job boards only)</div><div class="cpa-item-val hlr">$'+JB_CPA+'/app</div></div>'+
+    '<div class="cpa-item"><div class="cpa-item-lbl">Blended CPA (40% social)</div><div class="cpa-item-val hl">$'+blCPA+'/app</div></div>'+
+    '<div class="cpa-item"><div class="cpa-item-lbl">Est. CPH reduction</div><div class="cpa-item-val hlg">-$'+impact.s+'/hire</div></div>';
+  document.getElementById('st-ctbl').innerHTML='<thead><tr><th>Metro Area</th><th>Active Techs</th><th>Open Jobs</th><th>Vacancy</th><th>Cost/Hire 2026</th></tr></thead><tbody>'+
+    d.c.map(function(c){return'<tr><td>'+c.n+'</td><td class="hl">'+fmt(c.r)+'</td><td>'+fmt(c.j)+'</td><td>'+((c.j/c.r)*100).toFixed(1)+'%</td><td class="hl">'+fm(Math.round(NC[LY]*d.m*c.m))+'</td></tr>';}).join('')+'</tbody>';
+}
+
+function onCySt(v){cySt=v;cyCity=0;renderCy();}
+function onCyCity(v){cyCity=parseInt(v);renderCy();}
+function renderCy(){
+  popSel('cy-st',cySt);
+  var d=S[cySt];
+  document.getElementById('cy-city').innerHTML=d.c.map(function(c,i){return'<option value="'+i+'"'+(i===cyCity?' selected':'')+'>'+c.n+'</option>';}).join('');
+  var city=d.c[cyCity],cph=cityCph(cySt,cyCity),fr=city.r/d.r;
+  var csm=smN(cySt).map(function(v){return Math.round(v*fr);});
+  var cjb=jbN(cySt).map(function(v){return Math.round(v*fr);});
+  var cnums=csm.concat(cjb),bi=0;
+  cnums.forEach(function(v,i){if(v/city.j>cnums[bi]/city.j)bi=i;});
+  document.getElementById('cy-stats').innerHTML=
+    '<div class="sc"><div class="sl">'+city.n+' — Cost/Hire 2026</div><div class="sv">'+fm(cph)+'</div><span class="sbadge sne">Metro est.</span></div>'+
+    '<div class="sc"><div class="sl">Active Techs</div><div class="sv">'+fmt(city.r)+'</div><div class="ss">Metro area</div></div>'+
+    '<div class="sc"><div class="sl">Open Tech Jobs</div><div class="sv">'+fmt(city.j)+'</div><div class="ss">Vacancy: '+((city.j/city.r)*100).toFixed(1)+'%</div></div>'+
+    '<div class="sc"><div class="sl">Top Channel</div><div class="sv" style="font-size:15px">'+ALL_NAMES[bi]+'</div><div class="ss">'+rpv(cnums[bi],city.j)+' techs per vacancy</div></div>';
+  document.getElementById('cy-cw').style.height=Math.max(200,d.c.length*52+60)+'px';
+  dc('cy-c1');
+  CHS['cy-c1']=new Chart(document.getElementById('cy-c1'),{type:'bar',data:{labels:d.c.map(function(c){return c.n;}),datasets:[{label:'Cost Per Hire',data:d.c.map(function(_,i){return cityCph(cySt,i);}),backgroundColor:d.c.map(function(_,i){return i===cyCity?'rgba(0,180,216,.85)':'rgba(26,64,96,.7)';}),borderColor:d.c.map(function(_,i){return i===cyCity?SM_C:'#2a6090';}),borderWidth:1.5,borderRadius:5}]},options:Object.assign({},bOpts,{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return' $'+c.raw.toLocaleString();}}}},scales:{x:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return'$'+v.toLocaleString();}})}),y:gx}})});
+  document.getElementById('cy-sm').innerHTML=SM_DEF.map(function(def,i){return chCardCity(def,csm[i],city.r,LMINS[i],SM_C);}).join('');
+  document.getElementById('cy-jb').innerHTML=JB_DEF.map(function(def,i){return chCardCity(def,cjb[i],city.r,LMINS[4+i],JB_C);}).join('');
+  document.getElementById('cy-strategy').innerHTML=stratCard(cySt,'bc1',city.n+' — Channel Strategy (State-Level Data)');
+  var blCPA=blendedCPA(.4),impact=cphImpact(cph,.4);
+  document.getElementById('cy-cpa-cards').innerHTML=
+    '<div class="sc"><div class="sl">Avg Social CPA</div><div class="sv">$'+SM_CPA+'</div><div class="ss">per qualified application</div></div>'+
+    '<div class="sc"><div class="sl">Avg Job Board CPA</div><div class="sv">$'+JB_CPA+'</div><div class="ss">per qualified application</div></div>'+
+    '<div class="sc"><div class="sl">Blended CPA (40% social)</div><div class="sv">$'+blCPA+'</div><span class="sbadge sup">-$'+(JB_CPA-blCPA)+'/app</span></div>'+
+    '<div class="sc"><div class="sl">Est. CPH Reduction</div><div class="sv hlg">-$'+impact.s+'</div><div class="ss">-'+impact.pct+'% of '+fm(cph)+' CPH</div></div>';
+}
+
+function onCm(){cmS1=document.getElementById('cm-s1').value;cmS2=document.getElementById('cm-s2').value;renderCm();}
+function renderCm(){
+  popSel('cm-s1',cmS1);popSel('cm-s2',cmS2);
+  function mkCard(k,cls,col){var d=S[k];return'<div class="cmc '+cls+'"><h4><span style="color:'+col+'">&#9679;</span> '+d.n+'</h4>'+
+    '<div class="sg sg2" style="gap:8px">'+
+    '<div class="sc" style="padding:10px"><div class="sl">Cost/Hire 2026</div><div class="sv" style="font-size:16px">'+fm(scph(k,LY))+'</div></div>'+
+    '<div class="sc" style="padding:10px"><div class="sl">Active Techs</div><div class="sv" style="font-size:16px">'+fmt(d.r)+'</div></div>'+
+    '<div class="sc" style="padding:10px"><div class="sl">Open Jobs</div><div class="sv" style="font-size:16px">'+fmt(d.j)+'</div></div>'+
+    '<div class="sc" style="padding:10px"><div class="sl">Vacancy Rate</div><div class="sv" style="font-size:16px">'+((d.j/d.r)*100).toFixed(1)+'%</div></div>'+
+    '</div></div>';}
+  document.getElementById('cm-cards').innerHTML=mkCard(cmS1,'cmc1',SM_C)+mkCard(cmS2,'cmc2','#ffd166');
+  dc('cm-c1');
+  CHS['cm-c1']=new Chart(document.getElementById('cm-c1'),{type:'line',data:{labels:YR,datasets:[
+    {label:S[cmS1].n,data:allCph(cmS1),borderColor:SM_C,backgroundColor:'rgba(0,180,216,.08)',tension:.4,borderWidth:2.5,fill:true},
+    {label:S[cmS2].n,data:allCph(cmS2),borderColor:'#ffd166',backgroundColor:'rgba(255,209,102,.08)',tension:.4,borderWidth:2.5,fill:true},
+    {label:'National',data:NC,borderColor:'#7a9abf',backgroundColor:'rgba(0,0,0,0)',tension:.4,borderWidth:1.5,borderDash:[5,4]}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:11}}},tooltip:{callbacks:{label:function(c){return' $'+c.raw.toLocaleString();}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return'$'+v.toLocaleString();}})})}})});
+  document.getElementById('cm-leg').innerHTML='<span><span class="lsq" style="background:'+SM_C+'"></span>'+S[cmS1].n+'</span><span><span class="lsq" style="background:#ffd166"></span>'+S[cmS2].n+'</span>';
+  dc('cm-c2');
+  CHS['cm-c2']=new Chart(document.getElementById('cm-c2'),{type:'bar',data:{labels:ALL_NAMES,datasets:[
+    {label:S[cmS1].n,data:allN(cmS1),backgroundColor:allN(cmS1).map(function(_,i){return i<4?'rgba(0,180,216,.75)':'rgba(0,180,216,.40)';}),borderColor:SM_C,borderWidth:1,borderRadius:5},
+    {label:S[cmS2].n,data:allN(cmS2),backgroundColor:allN(cmS2).map(function(_,i){return i<4?'rgba(255,209,102,.75)':'rgba(255,209,102,.40)';}),borderColor:'#ffd166',borderWidth:1,borderRadius:5}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:11}}},tooltip:{callbacks:{label:function(c){return' '+fmt(c.raw)+' techs';}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return fmt(v);}})})}})}); 
+  dc('cm-c3');
+  CHS['cm-c3']=new Chart(document.getElementById('cm-c3'),{type:'bar',data:{labels:ALL_NAMES,datasets:[
+    {label:'Min/Month',data:LMINS,backgroundColor:ALL_BG,borderColor:ALL_BDR,borderWidth:1.5,borderRadius:5,yAxisID:'y'},
+    {label:'Avg CPA ($)',data:PCPA.map(function(p){return p[0];}),type:'line',borderColor:'rgba(255,255,255,.5)',backgroundColor:'rgba(0,0,0,0)',borderWidth:2,pointRadius:5,pointBackgroundColor:ALL_BDR,yAxisID:'y2'}
+  ]},options:Object.assign({},bOpts,{plugins:{legend:{labels:{color:'#8ecae6',font:{size:11}}},tooltip:{callbacks:{label:function(c){return c.datasetIndex===0?' '+c.raw+' min/mo':' $'+c.raw+' CPA';}}}},scales:{x:gx,y:Object.assign({},gx,{ticks:Object.assign({},gx.ticks,{callback:function(v){return v+' min';}}),position:'left'}),y2:{grid:{display:false},ticks:{color:'#8ecae6',font:{size:10},callback:function(v){return'$'+v;}},position:'right'}}})});
+  function mkGap(k,cls,col){
+    var g=gapInfo(k),bc=bestChan(k),d=S[k];
+    var attSM=totalAtt(smN(k),[PM.fb[LY],PM.yt[LY],PM.tt[LY],PM.rd[LY]]);
+    var attJB=totalAtt(jbN(k),[PM.ind[LY],PM.lin[LY],PM.zip[LY],PM.iatn[LY]]);
+    var impact=cphImpact(scph(k,LY),.4);
+    return'<div class="gap-card '+cls+'"><h5 style="color:'+col+'">'+d.n+' — Channel Strategy</h5>'+
+      '<div class="gap-row"><span class="gap-lbl">Gap score</span><span class="gap-val"><span class="sbadge '+g.cls+'">'+g.lbl+'</span> '+g.score+'</span></div>'+
+      '<div class="gap-row"><span class="gap-lbl">Best reach/vacancy</span><span class="gap-val">'+bc.name+' — '+bc.rpv+'x</span></div>'+
+      '<div class="gap-row"><span class="gap-lbl">Social attention/month</span><span class="gap-val" style="color:'+SM_C+'">'+fmtAtt(attSM)+'</span></div>'+
+      '<div class="gap-row"><span class="gap-lbl">Job board attention/month</span><span class="gap-val" style="color:'+JB_C+'">'+fmtAtt(attJB)+'</span></div>'+
+      '<div class="gap-row"><span class="gap-lbl">Blended CPA (40% social)</span><span class="gap-val">$'+blendedCPA(.4)+'/app vs $'+JB_CPA+' JB-only</span></div>'+
+      '<div class="gap-row"><span class="gap-lbl">Est. CPH reduction</span><span class="gap-val" style="color:#06d6a0">-$'+impact.s+'/hire (-'+impact.pct+'%)</span></div>'+
+      '<div class="gap-row"><span class="gap-lbl">Recommendation</span><span class="gap-val">'+g.tip+'</span></div>'+
+    '</div>';
+  }
+  document.getElementById('cm-gap').innerHTML=mkGap(cmS1,'g1',SM_C)+mkGap(cmS2,'g2','#ffd166');
+}
+
+function showTab(t){
+  ['ov','st','cy','cm'].forEach(function(id){
+    document.getElementById('tab-'+id).style.display=id===t?'block':'none';
+    document.getElementById('btn-'+id).classList.toggle('act',id===t);
+  });
+  if(t==='ov')renderOv();
+  else if(t==='st')renderSt();
+  else if(t==='cy')renderCy();
+  else renderCm();
+}
+
+renderOv();
+</script>
+</body>
+</html>
